@@ -19,7 +19,3 @@ test('GET /version returns package version', async () => {
   const body = await (await fetch(base + '/version')).json();
   assert.strictEqual(body.version, '1.0.0');
 });
-test('GET /version returns package version', async () => {
-  const body = await (await fetch(base + '/version')).json();
-  assert.strictEqual(body.version, '1.0.0');
-});
