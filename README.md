@@ -85,6 +85,10 @@ To connect GitHub: `gh repo create <name> --public --source=. --push`, then open
 Workflow: `.github/workflows/ci.yml` (install deps → test → docker build → push to Docker Hub on `main`).
 Persistence was proven by `docker compose down` / `up`: visit counter continued (3) and the stored note survived.
 
+## Docker Hub
+* Q3: https://hub.docker.com/r/2547124/visitor-notes (tags `1.0.0`, `latest`) – `docker pull 2547124/visitor-notes:1.0.0`
+* Q2a: https://hub.docker.com/r/2547124/catsdogs (tags `3`, `latest`; `3` = Jenkins build #3) – `docker pull 2547124/catsdogs:3`
+
 ## Screenshots ([`screenshots/`](screenshots))
 | File | Shows |
 |---|---|
@@ -94,10 +98,11 @@ Persistence was proven by `docker compose down` / `up`: visit counter continued 
 | `q2a-app-accessible-after-pipeline-deploy.jpg` | App serving the pipeline-built version |
 | `q2b-grafana-dashboard.jpg`, `q2b-prometheus-targets.jpg` | Grafana dashboard (CPU spike, outage dip) and Prometheus targets |
 | `q3-github-pull-request-merged.jpg`, `q3-github-actions-workflow-success.jpg` | Merged PR #1 and the successful Q3 workflow |
+| `q3-dockerhub-visitor-notes-tags.jpg`, `q2a-dockerhub-catsdogs-tags.jpg` | Docker Hub repositories with version tags |
 | `q3-docker-compose-running-containers.jpg` | Real `docker compose ps` / curl output rendered in a terminal-style page (not a native terminal capture) |
 
 ## Not done / known gaps
-* **Docker Hub:** not logged in, so no image was pushed (no Docker Hub link). Add repo secrets `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` and re-run, or `docker login && docker push`.
+* Docker Hub images were pushed manually (arm64 only, built on Apple Silicon); the CI publish jobs stay skipped until `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` repo secrets are added.
 * The alert-firing evidence is textual (`evidence/q2b-*.txt`); no screenshot of a firing alert was captured.
 
 ## Q2b – Observed behaviour (brief explanation)
