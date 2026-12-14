@@ -85,7 +85,8 @@ pipeline {
         sh '''
           kubectl -n ${K8S_NS} get deployments,pods -o wide
           kubectl -n ${K8S_NS} rollout history deployment/catsdogs
-          POD=$(kubectl -n ${K8S_NS} get pod -l app=catsdogs -o jsonpath='{.items[0].metadata.name}')
+          POD=$(kubectl -n ${K8S_NS} get pod -l app=catsdogs -o jsonpath="{.items[?(@.spec.containers[0].image=='docker.io/library/${IMAGE_NAME}:${IMAGE_TAG}')].metadata.name}" | awk '{print $1}')
+          echo "verifying pod: $POD (running new image)"; [ -n "$POD" ]
           kubectl -n ${K8S_NS} exec $POD -- wget -qO- http://localhost:3000/api/info | tee info.json
           grep -q "\\"version\\":\\"${IMAGE_TAG}\\"" info.json
         '''

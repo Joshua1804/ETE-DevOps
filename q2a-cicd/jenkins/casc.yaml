@@ -1,0 +1,27 @@
+# Jenkins Configuration-as-Code: local lab instance (bound to 127.0.0.1 only, no auth - NOT for production)
+jenkins:
+  systemMessage: "ETE DevOps - Cats vs Dogs CI/CD"
+  numExecutors: 2
+  authorizationStrategy: unsecured
+  globalNodeProperties:
+    - envVars:
+        env:
+          - { key: REGISTRY_MODE, value: local }
+          - { key: KUBECONFIG, value: /var/jenkins_home/.kube/config }
+unclassified:
+  location:
+    url: http://localhost:8081/
+jobs:
+  - script: >
+      pipelineJob('catsdogs-pipeline') {
+        description('Cats vs Dogs CI/CD - build, test, publish, deploy to Kubernetes')
+        triggers { scm('H/2 * * * *') }
+        definition {
+          cpsScm {
+            scm { git { remote { url('https://github.com/Joshua1804/ETE-DevOps.git') }
+                    branch('*/main') } }
+            scriptPath('q2a-cicd/Jenkinsfile')
+            lightweight(false)
+          }
+        }
+      }
