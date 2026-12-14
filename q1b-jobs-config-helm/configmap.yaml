@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catsdogs-config
+  namespace: catsdogs
+data:
+  APP_BANNER: "Cats vs Dogs (configured via ConfigMap)"
+  LOG_LEVEL: "info"
+  RETENTION_DAYS: "30"
+  app.properties: |
+    feature.voting=enabled
+    feature.metrics=enabled

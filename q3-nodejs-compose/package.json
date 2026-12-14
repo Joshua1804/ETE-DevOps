@@ -1,0 +1,8 @@
+{
+  "name": "visitor-notes-app",
+  "version": "1.0.0",
+  "description": "Simple Node.js + MongoDB web app managed with Git, GitHub Actions and Docker Compose",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "test": "node --test test/" },
+  "dependencies": { "express": "^4.19.2", "mongodb": "^6.8.0" }
+}

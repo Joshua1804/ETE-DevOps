@@ -1,0 +1,16 @@
+$ docker compose up -d --build
+ Image local/visitor-notes:latest Built 
+ Network q3-nodejs-compose_backend Creating 
+ Volume q3-nodejs-compose_mongo-data Creating 
+ Volume q3-nodejs-compose_mongo-data Created 
+ Network q3-nodejs-compose_backend Created 
+ Container notes-mongo Creating 
+ Container notes-mongo Created 
+ Container notes-app Creating 
+ Container notes-app Created 
+ Container notes-mongo Starting 
+ Container notes-mongo Started 
+ Container notes-mongo Waiting 
+ Container notes-mongo Healthy 
+ Container notes-app Starting 
+ Container notes-app Started 

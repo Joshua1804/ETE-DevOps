@@ -1,0 +1,10 @@
+### CPU saturation test (intermittent /api/burn on one pod)
+CPU cores per pod:
+   catsdogs-5c77ccc5c7-vbcl4 0.005
+   catsdogs-5c77ccc5c7-xbj5d 0.004
+   catsdogs-5c77ccc5c7-dj8pj 0.004
+   catsdogs-5c77ccc5c7-9bl7t 0.2
+Prometheus alerts:
+[('CatsDogsHighCPU', 'catsdogs-5c77ccc5c7-9bl7t', 'firing')]
+Webhook:
+[NOTIFY 2026-12-14T03:13:56.100Z] status=firing alert=CatsDogsHighCPU severity=warning summary="High CPU on catsdogs-5c77ccc5c7-9bl7t"

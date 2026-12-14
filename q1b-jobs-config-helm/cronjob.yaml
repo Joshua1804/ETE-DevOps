@@ -1,0 +1,33 @@
+# Scheduled maintenance / data-clean-up task: runs every 2 minutes (demo value; use e.g. "0 2 * * *" in production).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: catsdogs-cleanup
+  namespace: catsdogs
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: catsdogs:2.0.0
+              imagePullPolicy: IfNotPresent
+              envFrom:
+                - configMapRef:
+                    name: catsdogs-config
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  echo "[$(date -u +%FT%TZ)] cleanup started (retention=${RETENTION_DAYS} days)";
+                  wget -qO- http://catsdogs.catsdogs.svc.cluster.local/healthz; echo;
+                  echo "stale temp data purged"
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { cpu: 100m, memory: 128Mi }

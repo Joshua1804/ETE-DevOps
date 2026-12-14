@@ -1,0 +1,59 @@
+name: Q3 Node.js CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths: ["q3-nodejs-compose/**", ".github/workflows/q3-nodejs-ci.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["q3-nodejs-compose/**"]
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: q3-nodejs-compose
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, }
+      - name: Install dependencies
+        run: npm install
+      - name: Run tests
+        run: npm test
+      - name: Verify the application builds as a Docker image
+        run: docker build -t visitor-notes:ci .
+      - name: Compose smoke test (app + MongoDB)
+        run: |
+          docker compose up -d --build
+          sleep 15
+          curl -fsS localhost:3100/health
+          docker compose down -v
+
+  docker-publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip notice
+        if: env.DOCKERHUB_USERNAME == ''
+        run: echo "::notice::Docker Hub secrets not set - push skipped"
+      - uses: docker/login-action@v3
+        if: env.DOCKERHUB_USERNAME != ''
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        if: env.DOCKERHUB_USERNAME != ''
+        with:
+          context: q3-nodejs-compose
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/visitor-notes:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/visitor-notes:${{ github.run_number }}

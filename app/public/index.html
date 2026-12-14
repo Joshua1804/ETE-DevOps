@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cats vs Dogs</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f1ea;text-align:center;margin:0;padding:2rem;color:#222}
+h1{margin-bottom:.2rem}.sub{color:#666;margin-bottom:2rem}
+.row{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap}
+.card{background:#fff;border-radius:16px;padding:1.5rem 2.5rem;box-shadow:0 2px 10px #0002}
+.emoji{font-size:4rem}button{font-size:1.1rem;padding:.6rem 1.4rem;border:0;border-radius:8px;background:#2b6cb0;color:#fff;cursor:pointer}
+.count{font-size:2.5rem;font-weight:700;margin:.5rem 0}
+#meta{margin-top:2rem;font-size:.85rem;color:#777}
+</style></head><body>
+<h1 id="banner">Cats vs Dogs</h1><div class="sub">Cast your vote!</div>
+<div class="row">
+ <div class="card"><div class="emoji">🐱</div><div class="count" id="cats">0</div><button onclick="vote('cats')">Vote Cats</button></div>
+ <div class="card"><div class="emoji">🐶</div><div class="count" id="dogs">0</div><button onclick="vote('dogs')">Vote Dogs</button></div>
+</div>
+<div id="meta"></div>
+<script>
+async function refresh(){const v=await (await fetch('/api/votes')).json();cats.textContent=v.cats;dogs.textContent=v.dogs}
+async function vote(c){await fetch('/api/vote/'+c,{method:'POST'});refresh()}
+(async()=>{const i=await (await fetch('/api/info')).json();banner.textContent=i.banner;
+meta.textContent='version '+i.version+' · served by pod '+i.host;refresh();setInterval(refresh,3000)})();
+</script></body></html>

@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    image: ${DOCKERHUB_USER:-local}/visitor-notes:${TAG:-latest}
+    container_name: notes-app
+    ports:
+      - "3100:3100"
+    environment:
+      MONGO_URL: mongodb://mongo:27017/notesdb
+      PORT: 3100
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [backend]
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: notes-mongo
+    volumes:
+      - mongo-data:/data/db          # persistent storage (named volume)
+    networks: [backend]              # not published to host: only reachable by the app
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  mongo-data:

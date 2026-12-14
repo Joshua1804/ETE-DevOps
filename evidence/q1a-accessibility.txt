@@ -1,0 +1,7 @@
+$ curl http://localhost:8080/api/info
+{"banner":"Cats vs Dogs v2 - Now with metrics!","version":"2.0.0","host":"catsdogs-58897ff846-hpm8r"}
+{"banner":"Cats vs Dogs v2 - Now with metrics!","version":"2.0.0","host":"catsdogs-58897ff846-hpm8r"}
+{"banner":"Cats vs Dogs v2 - Now with metrics!","version":"2.0.0","host":"catsdogs-58897ff846-hpm8r"}
+{"banner":"Cats vs Dogs v2 - Now with metrics!","version":"2.0.0","host":"catsdogs-58897ff846-hpm8r"}
+$ curl -s -o /dev/null -w "%{http_code}" localhost:8080/
+HTTP 200

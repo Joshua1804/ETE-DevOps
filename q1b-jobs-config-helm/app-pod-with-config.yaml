@@ -1,0 +1,34 @@
+# Application Pod consuming the ConfigMap (env + mounted file) and the Secret (env + read-only volume).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: catsdogs-config-demo
+  namespace: catsdogs
+  labels:
+    app: catsdogs-config-demo
+spec:
+  containers:
+    - name: catsdogs
+      image: catsdogs:2.0.0
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 3000
+      envFrom:
+        - configMapRef:
+            name: catsdogs-config
+      env:
+        - name: DB_USER
+          valueFrom: { secretKeyRef: { name: catsdogs-db-secret, key: DB_USER } }
+        - name: DB_PASSWORD
+          valueFrom: { secretKeyRef: { name: catsdogs-db-secret, key: DB_PASSWORD } }
+      volumeMounts:
+        - { name: config, mountPath: /etc/catsdogs }
+        - { name: db-secret, mountPath: /etc/secrets, readOnly: true }
+      resources:
+        requests: { cpu: 50m, memory: 64Mi }
+        limits: { cpu: 100m, memory: 128Mi }
+  volumes:
+    - name: config
+      configMap: { name: catsdogs-config }
+    - name: db-secret
+      secret: { secretName: catsdogs-db-secret }

@@ -1,0 +1,41 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager.monitoring.svc:9093"]
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Application metrics: prom-client exporter embedded in the app (/metrics), discovered per-Pod
+  - job_name: catsdogs
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces: { names: [catsdogs] }
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        regex: catsdogs
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_container_port_number]
+        regex: "3000"
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+
+  # Node/host metrics: node-exporter DaemonSet
+  - job_name: node-exporter
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces: { names: [monitoring] }
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        regex: node-exporter
+        action: keep

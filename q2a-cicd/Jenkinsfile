@@ -1,0 +1,100 @@
+// Declarative pipeline for Cats vs Dogs: Checkout -> Build -> Test -> Publish -> Deploy -> Verify
+// Trigger : GitHub push (webhook /github-webhook/) with SCM polling as fallback.
+// Registry: REGISTRY_MODE=dockerhub pushes to Docker Hub (credential id "dockerhub-creds");
+//           REGISTRY_MODE=local (default for the lab Jenkins) side-loads the image into the cluster node.
+pipeline {
+  agent any
+
+  triggers {
+    githubPush()
+    pollSCM('H/2 * * * *')
+  }
+
+  environment {
+    IMAGE_NAME    = 'catsdogs'
+    IMAGE_TAG     = "${env.BUILD_NUMBER}"
+    K8S_NS        = 'catsdogs'
+    REGISTRY_MODE = "${env.REGISTRY_MODE ?: 'local'}"
+    KUBE_NODE     = "${env.KUBE_NODE ?: 'desktop-control-plane'}"   // docker container acting as the cluster node
+  }
+
+  options { timestamps(); disableConcurrentBuilds(); timeout(time: 20, unit: 'MINUTES') }
+
+  stages {
+    stage('Checkout') {
+      steps { checkout scm; sh 'git log -1 --pretty="commit %h by %an: %s"' }
+    }
+
+    stage('Build') {
+      steps {
+        dir('app') {
+          sh 'npm install'
+          sh 'docker build --build-arg APP_VERSION=${IMAGE_TAG} -t ${IMAGE_NAME}:${IMAGE_TAG} .'
+        }
+      }
+    }
+
+    stage('Test') {
+      steps {
+        dir('app') { sh 'npm test' }
+        sh '''
+          docker rm -f smoke-${BUILD_NUMBER} 2>/dev/null || true
+          docker run -d --name smoke-${BUILD_NUMBER} ${IMAGE_NAME}:${IMAGE_TAG}
+          sleep 4
+          docker exec smoke-${BUILD_NUMBER} wget -qO- http://localhost:3000/healthz
+          docker rm -f smoke-${BUILD_NUMBER}
+        '''
+      }
+    }
+
+    stage('Publish Image') {
+      steps {
+        script {
+          if (env.REGISTRY_MODE == 'dockerhub') {
+            withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+              sh '''
+                echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
+                docker tag ${IMAGE_NAME}:${IMAGE_TAG} $DH_USER/${IMAGE_NAME}:${IMAGE_TAG}
+                docker tag ${IMAGE_NAME}:${IMAGE_TAG} $DH_USER/${IMAGE_NAME}:latest
+                docker push $DH_USER/${IMAGE_NAME}:${IMAGE_TAG}
+                docker push $DH_USER/${IMAGE_NAME}:latest
+                docker logout
+              '''
+            }
+          } else {
+            echo 'REGISTRY_MODE=local: side-loading image into the cluster node (no external registry)'
+            sh 'docker save ${IMAGE_NAME}:${IMAGE_TAG} | docker exec -i ${KUBE_NODE} ctr -n k8s.io images import -'
+          }
+        }
+      }
+    }
+
+    stage('Deploy to Kubernetes') {
+      steps {
+        sh '''
+          kubectl apply -f q1a-kubernetes/namespace.yaml -f q1a-kubernetes/service.yaml -f q1a-kubernetes/deployment.yaml
+          kubectl -n ${K8S_NS} set image deployment/catsdogs catsdogs=docker.io/library/${IMAGE_NAME}:${IMAGE_TAG}
+          kubectl -n ${K8S_NS} annotate deployment catsdogs kubernetes.io/change-cause="jenkins build #${BUILD_NUMBER}" --overwrite
+          kubectl -n ${K8S_NS} rollout status deployment/catsdogs --timeout=180s
+        '''
+      }
+    }
+
+    stage('Verify') {
+      steps {
+        sh '''
+          kubectl -n ${K8S_NS} get deployments,pods -o wide
+          kubectl -n ${K8S_NS} rollout history deployment/catsdogs
+          POD=$(kubectl -n ${K8S_NS} get pod -l app=catsdogs -o jsonpath='{.items[0].metadata.name}')
+          kubectl -n ${K8S_NS} exec $POD -- wget -qO- http://localhost:3000/api/info | tee info.json
+          grep -q "\\"version\\":\\"${IMAGE_TAG}\\"" info.json
+        '''
+      }
+    }
+  }
+
+  post {
+    failure { sh 'kubectl -n ${K8S_NS} rollout undo deployment/catsdogs || true' }
+    success { echo "Deployed ${IMAGE_NAME}:${IMAGE_TAG} successfully" }
+  }
+}

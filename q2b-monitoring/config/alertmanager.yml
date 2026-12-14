@@ -1,0 +1,17 @@
+route:
+  receiver: ops-team
+  group_by: [alertname]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+receivers:
+  - name: ops-team
+    # webhook-logger prints every notification (stand-in for Slack / e-mail / PagerDuty).
+    webhook_configs:
+      - url: http://webhook-logger.monitoring.svc:8080/alert
+        send_resolved: true
+    # Production e-mail example (needs SMTP creds, therefore commented out):
+    # email_configs:
+    #   - to: ops@example.com
+    #     from: alertmanager@example.com
+    #     smarthost: smtp.example.com:587

@@ -1,0 +1,28 @@
+# One-time background task: takes a snapshot of the current vote tally from the running app.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catsdogs-vote-report
+  namespace: catsdogs
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: catsdogs-vote-report
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: report
+          image: catsdogs:2.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "[$(date -u +%FT%TZ)] generating one-time vote report";
+              wget -qO- http://catsdogs.catsdogs.svc.cluster.local/api/votes;
+              echo; echo "report complete"
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 100m, memory: 128Mi }

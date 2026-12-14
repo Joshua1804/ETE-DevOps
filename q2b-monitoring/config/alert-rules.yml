@@ -1,0 +1,35 @@
+groups:
+  - name: catsdogs-alerts
+    rules:
+      - alert: CatsDogsDown
+        # no healthy target at all (covers 0 replicas: the series disappears -> absent())
+        expr: absent(up{job="catsdogs"} == 1)
+        for: 20s
+        labels: { severity: critical }
+        annotations:
+          summary: "Cats vs Dogs application is unavailable"
+          description: "No Cats vs Dogs pod has been scrapeable for 20s."
+
+      - alert: CatsDogsPodDown
+        expr: up{job="catsdogs"} == 0
+        for: 20s
+        labels: { severity: warning }
+        annotations:
+          summary: "Pod {{ $labels.pod }} is not responding to scrapes"
+
+      - alert: CatsDogsHighCPU
+        # CPU limit per pod is 250m; alert above 60% of it (0.15 cores)
+        expr: sum by (pod) (rate(process_cpu_seconds_total{job="catsdogs"}[30s])) > 0.15
+        for: 20s
+        labels: { severity: warning }
+        annotations:
+          summary: "High CPU on {{ $labels.pod }}"
+          description: "CPU usage {{ $value | humanize }} cores (limit 0.25)."
+
+      - alert: CatsDogsHighMemory
+        # memory limit 256Mi; alert above ~200MB
+        expr: process_resident_memory_bytes{job="catsdogs"} > 200 * 1024 * 1024
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "High memory on {{ $labels.pod }}"

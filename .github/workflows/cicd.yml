@@ -1,0 +1,85 @@
+# Q2a - CI/CD for the Cats vs Dogs app: build -> test -> publish -> deploy to Kubernetes -> verify
+name: catsdogs-ci-cd
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "q1a-kubernetes/**", ".github/workflows/cicd.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["app/**", "q1a-kubernetes/**"]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: catsdogs
+  IMAGE_TAG: ${{ github.run_number }}
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build - install dependencies
+        working-directory: app
+        run: npm install
+      - name: Test - unit tests
+        working-directory: app
+        run: npm test
+      - name: Build Docker image
+        run: docker build --build-arg APP_VERSION=${{ env.IMAGE_TAG }} -t $IMAGE_NAME:$IMAGE_TAG app
+      - name: Test - container smoke test
+        run: |
+          docker run -d --name smoke -p 3000:3000 $IMAGE_NAME:$IMAGE_TAG
+          sleep 4; curl -fsS http://localhost:3000/healthz; docker rm -f smoke
+
+  publish:
+    needs: build-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip notice (no Docker Hub secrets configured)
+        if: env.DOCKERHUB_USERNAME == ''
+        run: echo "::notice::DOCKERHUB_USERNAME / DOCKERHUB_TOKEN secrets not set - image push skipped"
+      - uses: docker/login-action@v3
+        if: env.DOCKERHUB_USERNAME != ''
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        if: env.DOCKERHUB_USERNAME != ''
+        with:
+          context: app
+          push: true
+          build-args: APP_VERSION=${{ env.IMAGE_TAG }}
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/catsdogs:${{ env.IMAGE_TAG }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/catsdogs:latest
+
+  # Deploys the freshly built image to a real (ephemeral kind) Kubernetes cluster and verifies it.
+  deploy:
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with: { cluster_name: ci }
+      - name: Build image and load into cluster
+        run: |
+          docker build --build-arg APP_VERSION=${{ env.IMAGE_TAG }} -t $IMAGE_NAME:$IMAGE_TAG app
+          kind load docker-image $IMAGE_NAME:$IMAGE_TAG --name ci
+      - name: Deploy (initial manifests, then rolling update to new tag)
+        run: |
+          kubectl apply -f q1a-kubernetes/namespace.yaml -f q1a-kubernetes/service.yaml -f q1a-kubernetes/deployment.yaml
+          kubectl -n catsdogs set image deployment/catsdogs catsdogs=$IMAGE_NAME:$IMAGE_TAG
+          kubectl -n catsdogs rollout status deployment/catsdogs --timeout=180s
+      - name: Verify deployment and accessibility
+        run: |
+          kubectl -n catsdogs get deploy,pods,svc -o wide
+          kubectl -n catsdogs port-forward svc/catsdogs 8080:80 &
+          sleep 5
+          curl -fsS http://localhost:8080/api/info | tee info.json
+          grep -q "\"version\":\"$IMAGE_TAG\"" info.json
