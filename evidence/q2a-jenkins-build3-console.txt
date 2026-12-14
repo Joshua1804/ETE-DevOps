@@ -1,0 +1,280 @@
+Started by user unknown or anonymous
+Checking out git https://github.com/Joshua1804/ETE-DevOps.git into /var/jenkins_home/workspace/catsdogs-pipeline@script/e0f4a7944b21ca2b46d0d616454fdb266b22d28bc1ad3e03cff93f823306641a to read q2a-cicd/Jenkinsfile
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/catsdogs-pipeline@script/e0f4a7944b21ca2b46d0d616454fdb266b22d28bc1ad3e03cff93f823306641a/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/Joshua1804/ETE-DevOps.git # timeout=10
+Fetching upstream changes from https://github.com/Joshua1804/ETE-DevOps.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/Joshua1804/ETE-DevOps.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 65983eb560936ec99df8371cb7b823d23d82b403 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 65983eb560936ec99df8371cb7b823d23d82b403 # timeout=10
+Commit message: "ci: verify stage targets a pod running the new image; add Jenkins lab setup"
+ > git rev-list --no-walk 65983eb560936ec99df8371cb7b823d23d82b403 # timeout=10
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/catsdogs-pipeline
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/catsdogs-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/Joshua1804/ETE-DevOps.git # timeout=10
+Fetching upstream changes from https://github.com/Joshua1804/ETE-DevOps.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/Joshua1804/ETE-DevOps.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 65983eb560936ec99df8371cb7b823d23d82b403 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 65983eb560936ec99df8371cb7b823d23d82b403 # timeout=10
+Commit message: "ci: verify stage targets a pod running the new image; add Jenkins lab setup"
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] timeout
+[2026-12-14T03:37:50.947Z] Timeout set to expire in 20 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+[2026-12-14T03:37:51.016Z] The recommended git tool is: NONE
+[2026-12-14T03:37:51.016Z] No credentials specified
+[2026-12-14T03:37:51.016Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/catsdogs-pipeline/.git # timeout=10
+[2026-12-14T03:37:51.022Z] Fetching changes from the remote Git repository
+[2026-12-14T03:37:51.024Z]  > git config remote.origin.url https://github.com/Joshua1804/ETE-DevOps.git # timeout=10
+[2026-12-14T03:37:51.027Z] Fetching upstream changes from https://github.com/Joshua1804/ETE-DevOps.git
+[2026-12-14T03:37:51.028Z]  > git --version # timeout=10
+[2026-12-14T03:37:51.031Z]  > git --version # 'git version 2.47.3'
+[2026-12-14T03:37:51.032Z]  > git fetch --tags --force --progress -- https://github.com/Joshua1804/ETE-DevOps.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-14T03:37:51.751Z]  > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+[2026-12-14T03:37:51.755Z] Checking out Revision 65983eb560936ec99df8371cb7b823d23d82b403 (refs/remotes/origin/main)
+[2026-12-14T03:37:51.755Z]  > git config core.sparsecheckout # timeout=10
+[2026-12-14T03:37:51.757Z]  > git checkout -f 65983eb560936ec99df8371cb7b823d23d82b403 # timeout=10
+[2026-12-14T03:37:51.762Z] Commit message: "ci: verify stage targets a pod running the new image; add Jenkins lab setup"
+[Pipeline] sh
+[2026-12-14T03:37:52.048Z] + git log -1 --pretty=commit %h by %an: %s
+[2026-12-14T03:37:52.048Z] commit 65983eb by Joshua Philip: ci: verify stage targets a pod running the new image; add Jenkins lab setup
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build)
+[Pipeline] dir
+[2026-12-14T03:37:52.132Z] Running in /var/jenkins_home/workspace/catsdogs-pipeline/app
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T03:37:52.411Z] + npm install
+[2026-12-14T03:37:53.325Z] 
+[2026-12-14T03:37:53.325Z] up to date, audited 73 packages in 691ms
+[2026-12-14T03:37:53.325Z] 
+[2026-12-14T03:37:53.325Z] 18 packages are looking for funding
+[2026-12-14T03:37:53.325Z]   run `npm fund` for details
+[2026-12-14T03:37:53.325Z] 
+[2026-12-14T03:37:53.325Z] found 0 vulnerabilities
+[Pipeline] sh
+[2026-12-14T03:37:53.594Z] + docker build --build-arg APP_VERSION=3 -t catsdogs:3 .
+[2026-12-14T03:37:53.594Z] DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+[2026-12-14T03:37:53.594Z]             Install the buildx component to build images with BuildKit:
+[2026-12-14T03:37:53.594Z]             https://docs.docker.com/go/buildx/
+[2026-12-14T03:37:53.594Z] 
+[2026-12-14T03:37:53.594Z] Sending build context to Docker daemon  45.57kB[2026-12-14T03:37:53.594Z] 
+[2026-12-14T03:37:53.594Z] Step 1/11 : FROM node:20-alpine
+[2026-12-14T03:37:53.594Z]  ---> fb4cd12c85ee
+[2026-12-14T03:37:53.594Z] Step 2/11 : WORKDIR /app
+[2026-12-14T03:37:53.594Z]  ---> Using cache
+[2026-12-14T03:37:53.594Z]  ---> 65f701cdd5fc
+[2026-12-14T03:37:53.594Z] Step 3/11 : COPY package*.json ./
+[2026-12-14T03:37:53.594Z]  ---> Using cache
+[2026-12-14T03:37:53.594Z]  ---> 43c9a55e6010
+[2026-12-14T03:37:53.595Z] Step 4/11 : RUN npm install --omit=dev
+[2026-12-14T03:37:53.595Z]  ---> Using cache
+[2026-12-14T03:37:53.597Z]  ---> a2790edc64c7
+[2026-12-14T03:37:53.597Z] Step 5/11 : COPY . .
+[2026-12-14T03:37:53.597Z]  ---> Using cache
+[2026-12-14T03:37:53.597Z]  ---> 73547d04e3fc
+[2026-12-14T03:37:53.597Z] Step 6/11 : ARG APP_VERSION=1.0.0
+[2026-12-14T03:37:53.597Z]  ---> Using cache
+[2026-12-14T03:37:53.597Z]  ---> a3e12c05d694
+[2026-12-14T03:37:53.597Z] Step 7/11 : ARG APP_BANNER="Cats vs Dogs"
+[2026-12-14T03:37:53.597Z]  ---> Using cache
+[2026-12-14T03:37:53.597Z]  ---> f0c6f1318daf
+[2026-12-14T03:37:53.597Z] Step 8/11 : ENV APP_VERSION=$APP_VERSION APP_BANNER=$APP_BANNER PORT=3000
+[2026-12-14T03:37:53.597Z]  ---> Running in 63fd34649bdb
+[2026-12-14T03:37:54.148Z]  ---> Removed intermediate container 63fd34649bdb
+[2026-12-14T03:37:54.148Z]  ---> 7249b7a30874
+[2026-12-14T03:37:54.148Z] Step 9/11 : USER node
+[2026-12-14T03:37:54.148Z]  ---> Running in 5860fd4022b5
+[2026-12-14T03:37:54.399Z]  ---> Removed intermediate container 5860fd4022b5
+[2026-12-14T03:37:54.399Z]  ---> 758bce7a051a
+[2026-12-14T03:37:54.399Z] Step 10/11 : EXPOSE 3000
+[2026-12-14T03:37:54.399Z]  ---> Running in d90d7342e4eb
+[2026-12-14T03:37:54.650Z]  ---> Removed intermediate container d90d7342e4eb
+[2026-12-14T03:37:54.651Z]  ---> 4889d5e0db81
+[2026-12-14T03:37:54.651Z] Step 11/11 : CMD ["node", "server.js"]
+[2026-12-14T03:37:54.651Z]  ---> Running in bedb1b74824b
+[2026-12-14T03:37:54.902Z]  ---> Removed intermediate container bedb1b74824b
+[2026-12-14T03:37:54.902Z]  ---> 84b23fefd95f
+[2026-12-14T03:37:54.902Z] Successfully built 84b23fefd95f
+[2026-12-14T03:37:54.902Z] Successfully tagged catsdogs:3
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] dir
+[2026-12-14T03:37:55.044Z] Running in /var/jenkins_home/workspace/catsdogs-pipeline/app
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T03:37:55.318Z] + npm test
+[2026-12-14T03:37:55.318Z] 
+[2026-12-14T03:37:55.318Z] > cats-vs-dogs@1.0.0 test
+[2026-12-14T03:37:55.318Z] > node --test test/
+[2026-12-14T03:37:55.318Z] 
+[2026-12-14T03:37:55.569Z] TAP version 13
+[2026-12-14T03:37:55.569Z] # Subtest: healthz returns ok
+[2026-12-14T03:37:55.569Z] ok 1 - healthz returns ok
+[2026-12-14T03:37:55.569Z]   ---
+[2026-12-14T03:37:55.569Z]   duration_ms: 45.114541
+[2026-12-14T03:37:55.569Z]   ...
+[2026-12-14T03:37:55.820Z] # Subtest: voting increments counters
+[2026-12-14T03:37:55.820Z] ok 2 - voting increments counters
+[2026-12-14T03:37:55.820Z]   ---
+[2026-12-14T03:37:55.820Z]   duration_ms: 7.3
+[2026-12-14T03:37:55.820Z]   ...
+[2026-12-14T03:37:55.820Z] # Subtest: invalid vote rejected
+[2026-12-14T03:37:55.820Z] ok 3 - invalid vote rejected
+[2026-12-14T03:37:55.820Z]   ---
+[2026-12-14T03:37:55.820Z]   duration_ms: 2.415792
+[2026-12-14T03:37:55.821Z]   ...
+[2026-12-14T03:37:55.821Z] # Subtest: metrics exposed
+[2026-12-14T03:37:55.821Z] ok 4 - metrics exposed
+[2026-12-14T03:37:55.821Z]   ---
+[2026-12-14T03:37:55.821Z]   duration_ms: 5.311541
+[2026-12-14T03:37:55.821Z]   ...
+[2026-12-14T03:37:55.821Z] 1..4
+[2026-12-14T03:37:55.821Z] # tests 4
+[2026-12-14T03:37:55.821Z] # suites 0
+[2026-12-14T03:37:55.821Z] # pass 4
+[2026-12-14T03:37:55.821Z] # fail 0
+[2026-12-14T03:37:55.821Z] # cancelled 0
+[2026-12-14T03:37:55.821Z] # skipped 0
+[2026-12-14T03:37:55.821Z] # todo 0
+[2026-12-14T03:37:55.821Z] # duration_ms 306.031875
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] sh
+[2026-12-14T03:37:56.103Z] + docker rm -f smoke-3
+[2026-12-14T03:37:56.103Z] + docker run -d --name smoke-3 catsdogs:3
+[2026-12-14T03:37:56.103Z] 2b33e4c1e770e0561ae05908ded7f18e0b9f1030a34dbc600d7a2d97f1aae93c
+[2026-12-14T03:37:56.103Z] + sleep 4
+[2026-12-14T03:38:00.232Z] + docker exec smoke-3 wget -qO- http://localhost:3000/healthz
+[2026-12-14T03:38:00.232Z] {"status":"ok"}+ docker rm -f smoke-3
+[2026-12-14T03:38:00.232Z] smoke-3
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Publish Image)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] echo
+[2026-12-14T03:38:00.322Z] REGISTRY_MODE=local: side-loading image into the cluster node (no external registry)
+[Pipeline] sh
+[2026-12-14T03:38:00.580Z] + docker save catsdogs:3
+[2026-12-14T03:38:00.580Z] + docker exec -i desktop-control-plane ctr -n k8s.io images import -
+[2026-12-14T03:38:02.445Z] docker.io/library/catsdogs:3            	saved	
+[2026-12-14T03:38:02.446Z] application/vnd.oci.image.manifest.v1+json sha256:84b23fefd95f0d2a778c9bd1b91202038ff8e83e1df3ba0a987b0c3d603e2f68
+[2026-12-14T03:38:02.446Z] Importing	elapsed: 1.8 s	total:   0.0 B	(0.0 B/s)	
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to Kubernetes)
+[Pipeline] sh
+[2026-12-14T03:38:03.010Z] + kubectl apply -f q1a-kubernetes/namespace.yaml -f q1a-kubernetes/service.yaml -f q1a-kubernetes/deployment.yaml
+[2026-12-14T03:38:03.262Z] namespace/catsdogs unchanged
+[2026-12-14T03:38:03.262Z] service/catsdogs unchanged
+[2026-12-14T03:38:03.262Z] deployment.apps/catsdogs configured
+[2026-12-14T03:38:03.262Z] + kubectl -n catsdogs set image deployment/catsdogs catsdogs=docker.io/library/catsdogs:3
+[2026-12-14T03:38:03.513Z] deployment.apps/catsdogs image updated
+[2026-12-14T03:38:03.513Z] + kubectl -n catsdogs annotate deployment catsdogs kubernetes.io/change-cause=jenkins build #3 --overwrite
+[2026-12-14T03:38:03.513Z] deployment.apps/catsdogs annotated
+[2026-12-14T03:38:03.513Z] + kubectl -n catsdogs rollout status deployment/catsdogs --timeout=180s
+[2026-12-14T03:38:03.514Z] Waiting for deployment "catsdogs" rollout to finish: 1 out of 2 new replicas have been updated...
+[2026-12-14T03:38:05.379Z] Waiting for deployment "catsdogs" rollout to finish: 1 out of 2 new replicas have been updated...
+[2026-12-14T03:38:09.508Z] Waiting for deployment "catsdogs" rollout to finish: 1 out of 2 new replicas have been updated...
+[2026-12-14T03:38:09.508Z] Waiting for deployment "catsdogs" rollout to finish: 1 out of 2 new replicas have been updated...
+[2026-12-14T03:38:09.508Z] Waiting for deployment "catsdogs" rollout to finish: 1 old replicas are pending termination...
+[2026-12-14T03:38:16.003Z] Waiting for deployment "catsdogs" rollout to finish: 1 old replicas are pending termination...
+[2026-12-14T03:38:16.007Z] deployment "catsdogs" successfully rolled out
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify)
+[Pipeline] sh
+[2026-12-14T03:38:16.368Z] + kubectl -n catsdogs get deployments,pods -o wide
+[2026-12-14T03:38:16.369Z] NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                         SELECTOR
+[2026-12-14T03:38:16.369Z] deployment.apps/catsdogs   2/2     2            2           41m   catsdogs     docker.io/library/catsdogs:3   app=catsdogs
+[2026-12-14T03:38:16.369Z] 
+[2026-12-14T03:38:16.370Z] NAME                                  READY   STATUS        RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+[2026-12-14T03:38:16.370Z] pod/catsdogs-b5588fdf4-scqqr          1/1     Running       0          13s     10.244.0.65   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.370Z] pod/catsdogs-b5588fdf4-t5bvt          1/1     Running       0          8s      10.244.0.66   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.370Z] pod/catsdogs-bdc87bcf5-b6s9k          1/1     Terminating   0          3m44s   10.244.0.62   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.370Z] pod/catsdogs-bdc87bcf5-sd4xm          1/1     Terminating   0          3m50s   10.244.0.61   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.370Z] pod/catsdogs-cleanup-29953654-4mnvp   0/1     Completed     0          4m16s   10.244.0.60   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.370Z] pod/catsdogs-cleanup-29953656-sh975   0/1     Completed     0          2m16s   10.244.0.63   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.371Z] pod/catsdogs-cleanup-29953658-8x47m   0/1     Completed     0          16s     10.244.0.64   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.371Z] pod/catsdogs-config-demo              1/1     Running       0          39m     10.244.0.13   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.371Z] pod/catsdogs-vote-report-vh8dj        0/1     Completed     0          39m     10.244.0.14   desktop-control-plane   <none>           <none>
+[2026-12-14T03:38:16.371Z] + kubectl -n catsdogs rollout history deployment/catsdogs
+[2026-12-14T03:38:16.622Z] deployment.apps/catsdogs 
+[2026-12-14T03:38:16.622Z] REVISION  CHANGE-CAUSE
+[2026-12-14T03:38:16.622Z] 2         update image to catsdogs:2.0.0
+[2026-12-14T03:38:16.622Z] 3         pipeline build #7 -> catsdogs:7-7307
+[2026-12-14T03:38:16.622Z] 5         jenkins build #1
+[2026-12-14T03:38:16.622Z] 7         jenkins build #2
+[2026-12-14T03:38:16.622Z] 8         jenkins build #2
+[2026-12-14T03:38:16.622Z] 9         jenkins build #3
+[2026-12-14T03:38:16.622Z] 
+[2026-12-14T03:38:16.622Z] + kubectl -n catsdogs get pod -l app=catsdogs -o jsonpath={.items[?(@.spec.containers[0].image=='docker.io/library/catsdogs:3')].metadata.name}
+[2026-12-14T03:38:16.622Z] + awk {print $1}
+[2026-12-14T03:38:16.622Z] + POD=catsdogs-b5588fdf4-scqqr
+[2026-12-14T03:38:16.622Z] + echo verifying pod: catsdogs-b5588fdf4-scqqr (running new image)
+[2026-12-14T03:38:16.623Z] verifying pod: catsdogs-b5588fdf4-scqqr (running new image)
+[2026-12-14T03:38:16.623Z] + [ -n catsdogs-b5588fdf4-scqqr ]
+[2026-12-14T03:38:16.623Z] + kubectl -n catsdogs exec catsdogs-b5588fdf4-scqqr -- wget -qO- http://localhost:3000/api/info
+[2026-12-14T03:38:16.623Z] + tee info.json
+[2026-12-14T03:38:16.623Z] {"banner":"Cats vs Dogs","version":"3","host":"catsdogs-b5588fdf4-scqqr"}+ grep -q "version":"3" info.json
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+[2026-12-14T03:38:16.785Z] Deployed catsdogs:3 successfully
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

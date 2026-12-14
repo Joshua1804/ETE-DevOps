@@ -50,9 +50,10 @@ helm list -n catsdogs-helm && helm history catsdogs -n catsdogs-helm
 The chart adds `checksum/config` annotations so a changed ConfigMap/Secret automatically rolls the Pods on `helm upgrade`.
 
 ## Q2a – CI/CD
-* [`q2a-cicd/Jenkinsfile`](q2a-cicd/Jenkinsfile) (also at repo root as `Jenkinsfile`) – stages: Checkout → Build → Test → Publish Image → Deploy → Verify, `githubPush()` trigger, auto-rollback on failure.
-* [`q2a-cicd/github-workflows/cicd.yml`](q2a-cicd/github-workflows/cicd.yml) – GitHub Actions equivalent (root `.github/workflows/cicd.yml` is a symlink).
-* Required secrets: Jenkins creds `dockerhub-creds`, `kubeconfig-file` / GitHub secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `KUBE_CONFIG_B64`.
+* [`q2a-cicd/Jenkinsfile`](q2a-cicd/Jenkinsfile) – stages: Checkout → Build → Test → Publish Image → Deploy → Verify, `githubPush()` trigger + SCM polling, auto-rollback on failure. Jenkins lab instance (Docker + kubectl + Configuration-as-Code, job pre-created): `q2a-cicd/jenkins/start.sh` → http://localhost:8081.
+  Build #1 failed in *Verify* (picked a terminating pod), fixed in the next commit; build #2 was triggered automatically by the SCM change and passed; build #3 passed. Logs: `evidence/q2a-jenkins-build*-console.txt`.
+  `REGISTRY_MODE=local` (lab default) side-loads the image into the cluster node; `REGISTRY_MODE=dockerhub` pushes using Jenkins credential `dockerhub-creds`.
+* [`.github/workflows/cicd.yml`](.github/workflows/cicd.yml) – GitHub Actions: build+test → publish (Docker Hub, skipped until secrets `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` exist) → deploy to an ephemeral kind cluster and verify the new version.
 * `q2a-cicd/run-pipeline-local.sh <build#>` executes the same stages locally against the cluster (registry push replaced by `kind load`);
   its real output is in `evidence/q2a-pipeline-local-run.txt` – image tag `catsdogs:7-7307` rolled out to 4/4 pods and answered `/api/info`.
 
@@ -84,9 +85,20 @@ To connect GitHub: `gh repo create <name> --public --source=. --push`, then open
 Workflow: `.github/workflows/ci.yml` (install deps → test → docker build → push to Docker Hub on `main`).
 Persistence was proven by `docker compose down` / `up`: visit counter continued (3) and the stored note survived.
 
-## Items that need your accounts / a GUI (not done automatically)
-* Pushing to GitHub, opening the real PR, the green GitHub Actions run, and the Docker Hub push (need your login/tokens and your approval to publish).
-* Screenshots (app in browser, Grafana dashboard, Jenkins/Actions run, `docker compose ps`) – every URL above is live, take them with ⌘⇧4.
+## Screenshots ([`screenshots/`](screenshots))
+| File | Shows |
+|---|---|
+| `q1a-app-accessible-after-rolling-update.jpg` | Cats vs Dogs reachable on Kubernetes after the rolling update |
+| `q2a-jenkins-pipeline-stage-view.jpg` | Jenkins stage view: build #1 failed → #2, #3 succeeded |
+| `q2a-github-actions-cicd-run.jpg` | GitHub Actions `catsdogs-ci-cd` run (build-test, publish, deploy) |
+| `q2a-app-accessible-after-pipeline-deploy.jpg` | App serving the pipeline-built version |
+| `q2b-grafana-dashboard.jpg`, `q2b-prometheus-targets.jpg` | Grafana dashboard (CPU spike, outage dip) and Prometheus targets |
+| `q3-github-pull-request-merged.jpg`, `q3-github-actions-workflow-success.jpg` | Merged PR #1 and the successful Q3 workflow |
+| `q3-docker-compose-running-containers.jpg` | Real `docker compose ps` / curl output rendered in a terminal-style page (not a native terminal capture) |
+
+## Not done / known gaps
+* **Docker Hub:** not logged in, so no image was pushed (no Docker Hub link). Add repo secrets `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` and re-run, or `docker login && docker push`.
+* The alert-firing evidence is textual (`evidence/q2b-*.txt`); no screenshot of a firing alert was captured.
 
 ## Q2b – Observed behaviour (brief explanation)
 * **Baseline:** 4 pods `up=1`, no alerts.

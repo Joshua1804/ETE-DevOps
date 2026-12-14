@@ -7,5 +7,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends docker-cli node
  && chmod +x /usr/local/bin/kubectl && rm -rf /var/lib/apt/lists/*
 USER jenkins
 ENV JAVA_OPTS="-Djenkins.install.runSetupWizard=false" CASC_JENKINS_CONFIG=/usr/share/jenkins/ref/casc.yaml
-RUN jenkins-plugin-cli --plugins workflow-aggregator git github configuration-as-code job-dsl timestamper
+RUN jenkins-plugin-cli --plugins workflow-aggregator git github configuration-as-code job-dsl timestamper pipeline-stage-view
 COPY casc.yaml /usr/share/jenkins/ref/casc.yaml
