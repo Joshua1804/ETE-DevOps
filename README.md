@@ -101,9 +101,18 @@ Persistence was proven by `docker compose down` / `up`: visit counter continued 
 | `q3-dockerhub-visitor-notes-tags.jpg`, `q2a-dockerhub-catsdogs-tags.jpg` | Docker Hub repositories with version tags |
 | `q3-docker-compose-running-containers.jpg` | Real `docker compose ps` / curl output rendered in a terminal-style page (not a native terminal capture) |
 
+### Terminal screenshots (real Terminal.app windows, commands in `terminal-demos/`)
+| File | Shows |
+|---|---|
+| `terminal-q1a-1-deploy-status.png` | `kubectl get deployments / pods / svc`, CPU & memory requests/limits |
+| `terminal-q1a-2-scale.png` | `kubectl scale ... --replicas=4`, rollout status, 4/4 pods |
+| `terminal-q1a-3-rolling-update.png` | `kubectl set image` rolling update, rollout history, app answers HTTP 200 |
+| `terminal-q2b-1-monitoring-stack.png` | Monitoring pods, Prometheus targets and alert rules |
+| `terminal-q2b-2-alert-firing.png` | Outage simulated (scale to 0): `CatsDogsDown` firing in Prometheus, active in Alertmanager, notification received by the webhook |
+
 ## Not done / known gaps
 * Docker Hub images were pushed manually (arm64 only, built on Apple Silicon); the CI publish jobs stay skipped until `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` repo secrets are added.
-* The alert-firing evidence is textual (`evidence/q2b-*.txt`); no screenshot of a firing alert was captured.
+* Q1b has text evidence only (`evidence/q1b-*.txt`); the exam does not require screenshots for it.
 
 ## Q2b – Observed behaviour (brief explanation)
 * **Baseline:** 4 pods `up=1`, no alerts.
