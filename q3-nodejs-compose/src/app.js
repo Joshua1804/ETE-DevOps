@@ -7,6 +7,7 @@ function createApp(db) {
   app.use(express.json());
   app.get('/', (_req, res) => res.json({ app: 'visitor-notes', message: 'Hello from Node.js + MongoDB!' }));
   app.get('/version', (_req, res) => res.json({ version: require('../package.json').version }));
+  app.get('/version', (_req, res) => res.json({ version: require('../package.json').version }));
   app.get('/health', async (_req, res) => {
     try { if (db) await db.command({ ping: 1 }); res.json({ status: 'ok', db: db ? 'connected' : 'not-configured' }); }
     catch (e) { res.status(503).json({ status: 'degraded', error: e.message }); }
