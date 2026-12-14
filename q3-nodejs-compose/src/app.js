@@ -23,6 +23,7 @@ function createApp(db) {
     await db.collection('notes').insertOne(doc);
     res.status(201).json(doc);
   });
+  app.get('/notes/count', async (_req, res) => res.json({ count: await db.collection('notes').countDocuments() }));
   app.get('/notes', async (_req, res) => res.json(await db.collection('notes').find().sort({ createdAt: -1 }).limit(50).toArray()));
   return app;
 }
